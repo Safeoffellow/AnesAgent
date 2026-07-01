@@ -1,0 +1,89 @@
+{
+  "workflow": "anesagent_v2_three_agent_workflow",
+  "workflow_version": "anesagent_v2.0-draft",
+  "orchestration": "langgraph_stategraph",
+  "perception": {
+    "provider": "local_vllm",
+    "api_base": "http://127.0.0.1:8001/v1",
+    "api_key": "EMPTY",
+    "model": "Qwen3-VL-8B-Instruct",
+    "model_path": "/data/checkpoints/Qwen/Qwen3-VL-8B-Instruct",
+    "temperature": 0.0,
+    "max_tokens": 1200,
+    "timeout_s": 60,
+    "retries": 1,
+    "enabled": true,
+    "use_waveform_image_for_vlm": true,
+    "analyze_waveform_image_before_triage": true,
+    "vlm_vital_merge_policy": "prefer_image",
+    "waveform_image_vlm_note": "Set analyze_waveform_image_before_triage=true to send waveform_image_path to local Qwen-VL before threshold triage."
+  },
+  "decision": {
+    "provider": "deepseek_api",
+    "api_base": "https://api.deepseek.com",
+    "api_key_env": "DEEPSEEK_API_KEY",
+    "model": "deepseek-v4-flash",
+    "temperature": 0.1,
+    "max_tokens": 2500,
+    "timeout_s": 60,
+    "retries": 2,
+    "response_format": {
+      "type": "json_object"
+    },
+    "enabled": true
+  },
+  "verifier": {
+    "provider": "deepseek_api",
+    "api_base": "https://api.deepseek.com",
+    "api_key_env": "DEEPSEEK_API_KEY",
+    "model": "deepseek-v4-flash",
+    "temperature": 0.0,
+    "max_tokens": 2000,
+    "timeout_s": 60,
+    "retries": 2,
+    "response_format": {
+      "type": "json_object"
+    },
+    "enabled": true
+  },
+  "guidelines": {
+    "clinical_guidelines": "data/guidelines/clinical_guidelines.yaml"
+  },
+  "rules": {
+    "vital_threshold_alerts_path": "data/rules/vital_threshold_alerts.yaml",
+    "event_trigger_rules_path": "data/rules/event_trigger_rules.yaml"
+  },
+  "retrieval": {
+    "use_miller": true,
+    "miller_index_path": "data/indexes/miller_index/miller_tfidf.joblib",
+    "miller_top_k": 3,
+    "use_drug_safety_profile": false,
+    "drug_safety_profile_path": "data/guidelines/drug_safety_profile.yaml",
+    "miller_corpus_path": "data/indexes/Miller_corpus.jsonl",
+    "miller_retriever_version": "v2",
+    "miller_hybrid_index_path": "data/indexes/miller_anesthesia_hybrid_index.json.gz",
+    "miller_embedding_backend": "auto",
+    "miller_embedding_api_key_env": "MILLER_EMBEDDING_API_KEY",
+    "miller_embedding_base_url": "https://api2.aigcbest.top/v1",
+    "miller_embedding_model": "text-embedding-3-small",
+    "miller_candidate_limit": 80,
+    "miller_v2_fallback_to_v1": false
+  },
+  "revision": {
+    "max_revision_rounds": 1
+  },
+  "safety": {
+    "force_human_review_for_rescue": true,
+    "force_human_review_for_medication": true,
+    "clinical_action_allowed": false
+  },
+  "tool": {
+    "rule_dir": "data/rules",
+    "guideline_dir": "data/guidelines",
+    "index_dir": "data/indexes"
+  },
+  "output": {
+    "terminal_language": "zh",
+    "include_debug_trace": false
+  }
+}
